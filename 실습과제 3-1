@@ -1,0 +1,89 @@
+# 통계학입문 과제 2 — 단측 Z-가설검정
+# 이름: _____조수아_____  학번: _2026182008_________
+# 목표: Z-검정, 임계값, p-value, if/else 판단, 기각역 그래프 작성
+# 실행 전: pip install numpy scipy matplotlib
+
+import numpy as np
+from scipy import stats
+import matplotlib.pyplot as plt
+
+# [상황]
+# 음료의 공칭 평균 용량은 500mL임.
+# 36개 표본의 평균은 496mL이며, 모표준편차는 12mL로 알려져 있음.
+# 실제 평균이 500mL보다 작은지 유의수준 5%에서 검정함.
+# 모표준편차가 알려졌으므로 단일표본 Z-검정을 사용함.
+
+# 문제 1. 가설 설정
+# H0: μ = 500 (모평균은 500mL이다.)
+# H1: μ < 500 (모평균은 500mL보다 작다.)
+
+mu_0 = 500
+x_bar = 496
+sigma = 12
+n = 36
+alpha = 0.05
+
+# 문제 2. 표준오차 계산
+# 표준오차 = sigma / sqrt(n)
+# 12 / sqrt(36) = 12 / 6 = 2
+standard_error = sigma / np.sqrt(n)
+
+# 문제 3. Z-검정통계량 계산
+# Z = (x_bar - mu_0) / standard_error
+# (496 - 500) / 2 = -2
+z_stat = (x_bar - mu_0) / standard_error
+
+# 문제 4. 왼쪽 단측검정의 임계값 계산
+# P(Z <= critical_z) = 0.05
+# 임계값은 약 -1.6449
+critical_z = stats.norm.ppf(alpha)
+
+# 문제 5. 왼쪽 단측검정의 p-value 계산
+# p-value = P(Z <= -2)
+# p-value는 약 0.0228
+p_value = stats.norm.cdf(z_stat)
+
+print('2. 표준오차:', round(standard_error, 4))
+print('3. Z-검정통계량:', round(z_stat, 4))
+print('4. 임계값:', round(critical_z, 4))
+print('5. p-value:', round(p_value, 4))
+
+# 문제 6. 조건문으로 검정 결과 판단
+if p_value is not None:
+    if p_value < alpha:
+        print('귀무가설을 기각함')
+    else:
+        print('귀무가설을 기각하지 못함')
+
+# 문제 7. 표준정규분포, 왼쪽 기각역, 검정통계량 시각화
+if z_stat is not None and critical_z is not None:
+    x = np.linspace(-4, 4, 500)
+    y = stats.norm.pdf(x)
+
+    plt.plot(x, y, label='Standard normal density')
+
+    rejection_x = x[x <= critical_z]
+    rejection_y = stats.norm.pdf(rejection_x)
+
+    # 왼쪽 기각역 음영 처리
+    plt.fill_between(rejection_x, rejection_y,
+                     alpha=0.3, label='Rejection region')
+
+    # 임계값과 검정통계량을 수직선으로 표시
+    plt.axvline(critical_z, linestyle='--',
+                label='Critical Z')
+    plt.axvline(z_stat, linestyle=':',
+                label='Observed Z')
+
+    plt.title('Left-tailed Z test (alpha = 0.05)')
+    plt.xlabel('Z')
+    plt.ylabel('Density')
+    plt.legend()
+    plt.grid(alpha=0.3)
+    plt.show()
+
+# 문제 8. 결과의 의미
+# p-value는 약 0.0228로 유의수준 0.05보다 작으므로
+# 귀무가설을 기각한다.
+# 따라서 유의수준 5%에서 음료의 실제 평균 용량이
+# 공칭 평균 용량인 500mL보다 작다고 판단할 통계적 근거가 있다.
